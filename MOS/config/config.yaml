@@ -1,0 +1,192 @@
+EXPERIMENT:
+  ID: Seg # Give your logs and model a unique name
+
+##Data
+DATA:
+  POINT_CLOUD_RANGE: [-60, -50, -3, 60, 50, 1]
+#  POINT_CLOUD_RANGE: [-60, -50, 0, 60, 50, 4]
+  CLASE_NAME: ['Car', 'Pedestrian', 'Cyclist']
+  TRANSFORM: True # If true, the points are pose-aligned before feeding to the model
+  POSES: "poses.txt" # Name of the pose file provided in each sequence folder
+  SHUFFLE: True
+  NUM_WORKER: 8
+  DELTA_T_DATA: 0.1 # Time between scans in the dataset (0.1s for KITTI)
+  VOXEL_SIZE: [0.1, 0.1, 0.1]
+  VOXEL_HEIGHT: 0.0
+  VOXEL_SEG_SIZE: [0.1, 0.1, 0.1]
+  SEMANTIC_CONFIG_FILE: "config/semantic-kitti-mos.yaml"
+  SCAN_PATH: "/path/to/KITTI/sequences_fps_cos_256_32"
+  SCAN_RAW: "/path/to/KITTI/sequences"
+  RAW_TIME_INDEX: 1 # Virtual timestamp in units of DELTA_T_PREDICTION
+  SAVE_FLAG: False
+  TRAIN_IOU_VISUAL: True
+#  SCAN_INTERVAL: 10
+
+  SPLIT:
+    TRAIN:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 9
+      - 10
+    VAL:
+      - 8
+      # - 35
+      # - 36
+      # - 37
+      # - 38
+      # - 39
+      # - 41
+    TEST:
+      - 8
+      # - 11
+      # - 12
+      # - 13
+      # - 14
+      # - 15
+      # - 16
+      # - 17
+      # - 18
+      # - 19
+      # - 20
+      # - 21
+
+##Training
+TRAIN:
+  MAX_EPOCH: 60
+  LR: 0.0001
+  LR_EPOCH: 1
+  LR_DECAY: 0.99
+  WEIGHT_DECAY: 0.0001
+  BATCH_SIZE: 2
+  ACC_BATCHES: 1
+  AUGMENTATION: True
+
+
+DATA_AUGMENTOR:
+    DISABLE_AUG_LIST: ['placeholder']
+    AUG_CONFIG_LIST:
+        - NAME: random_world_flip
+          ALONG_AXIS_LIST: ['x']
+
+        - NAME: random_world_rotation
+          WORLD_ROT_ANGLE: [-0.78539816, 0.78539816]
+
+        - NAME: random_world_scaling
+          WORLD_SCALE_RANGE: [0.95, 1.05]
+
+
+##Network
+MODEL:
+  DELTA_T_PREDICTION: 0.1 # Temporal resolution of scans
+  N_PAST_STEPS: 10 # the number of input LiDAR scans
+  USE_MOTION_LOSS: True
+  SEG_CLASS: 3
+  MOS_CLASS: 3
+  POINT_WISE:
+    sector: 256
+    npoint: 16
+    knn: 5
+    divide: 4
+    num_points: 4096
+  VOXEL_WISE:
+    in_feature: 1
+    out_feature: 32
+    kernel_size: 5
+    dimension: 3
+  CROSS_ATTENTION:
+    num_feature_in: 64
+    num_sub_sectors: 16
+    with_cross_att: True
+    num_heads: 1
+    d_feedforward: 64
+    dropout: 0
+    transformer_act: 'relu'
+    pre_norm: True
+    attention_type: 'linear_attention' # dot_prod linear_attention
+    sa_val_has_pos_emb: True
+    ca_val_has_pos_emb: True
+    num_encoder_layers: 1
+    transformer_encoder_has_pos_emb: True
+
+  VFE:
+    NAME: MeanVFE
+
+
+  PFE:
+      NAME: VoxelSetAbstraction
+      NUM_OUTPUT_FEATURES: 32
+      NUM_OUTPUT_MOS: 3
+      NUM_OUTPUT_SEG: 3
+
+#      FEATURES_SOURCE: ['x_conv1', 'x_conv2', 'x_conv3', 'x_conv4', 'raw_points']
+#      FEATURES_SOURCE: ['x_final','x_conv1', 'x_conv2', 'x_conv3']
+      FEATURES_SOURCE: ['x_final', 'x_conv1', 'x_conv2', 'x_conv3']
+#      FEATURES_SOURCE: ['x_conv3']
+      SA_LAYER:
+#          raw_points:
+#              MLPS: [[8, 8], [8, 8]]
+#              POOL_RADIUS: [0.4, 0.8]
+#              NSAMPLE: [16, 16]
+          x_final:
+              DOWNSAMPLE_FACTOR: 1
+              MLPS: [[3, 3], [3, 3]]
+              POOL_RADIUS: [0.8, 1.2]
+              NSAMPLE: [8, 8]
+          x_conv1:
+              DOWNSAMPLE_FACTOR: 1
+              MLPS: [[8, 8], [8, 8]]
+              POOL_RADIUS: [0.8, 1.2]
+              NSAMPLE: [8, 8]
+          x_conv2:
+              DOWNSAMPLE_FACTOR: 2
+              MLPS: [[16, 16], [16, 16]]
+              POOL_RADIUS: [1.2, 2.4]
+              NSAMPLE: [8, 16]
+          x_conv3:
+              DOWNSAMPLE_FACTOR: 4
+              MLPS: [[32, 32], [32, 32]]
+              POOL_RADIUS: [2.4, 4.8]
+              NSAMPLE: [16, 32]
+#          x_conv4:
+#              DOWNSAMPLE_FACTOR: 8
+#              MLPS: [[64, 64], [64, 64]]
+#              POOL_RADIUS: [2.4, 4.8]
+#              NSAMPLE: [8, 16]
+#          x_select:
+#              DOWNSAMPLE_FACTOR: 1
+#              MLPS: [[8, 8], [8, 8]]
+#              POOL_RADIUS: [0.4, 0.8]
+#              NSAMPLE: [8, 8]
+#          x_conv1:
+#              DOWNSAMPLE_FACTOR: 1
+#              MLPS: [[8, 8], [8, 8]]
+#              POOL_RADIUS: [0.4, 0.8]
+#              NSAMPLE: [16, 16]
+#          x_conv2:
+#              DOWNSAMPLE_FACTOR: 2
+#              MLPS: [[8, 8], [8, 8]]
+#              POOL_RADIUS: [0.8, 1.2]
+#              NSAMPLE: [16, 32]
+#          x_conv3:
+#              DOWNSAMPLE_FACTOR: 4
+#              MLPS: [[16, 16], [16, 16]]
+#              POOL_RADIUS: [1.2, 2.4]
+#              NSAMPLE: [16, 32]
+#          x_conv4:
+#              DOWNSAMPLE_FACTOR: 8
+#              MLPS: [[32, 32], [32, 32]]
+#              POOL_RADIUS: [2.4, 4.8]
+#              NSAMPLE: [16, 32]
+
+
+  POINT_FEATURE_ENCODING: {
+    encoding_type: absolute_coordinates_encoding,
+    used_feature_list: ['x', 'y', 'z', 'intensity'],
+    src_feature_list: ['x', 'y', 'z', 'intensity'],
+  }

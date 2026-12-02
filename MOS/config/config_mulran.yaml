@@ -1,0 +1,48 @@
+EXPERIMENT:
+  ID: Mulran # Give your logs and model a unique name
+
+##Data
+DATA:
+  TRANSFORM: True # If true, the points are pose-aligned before feeding to the model
+  POSES: "scan_poses.txt" # pose will be adjust
+  SHUFFLE: True
+  NUM_WORKER: 1
+  DELTA_T_DATA: 0.1 # Time between scans in the dataset (0.1s for mulran)
+  VOXEL_SIZE: [0.1, 0.1, 0.1]
+  SEMANTIC_CONFIG_FILE: "config/semantic-kitti-mos.yaml"
+  SCAN_PATH: "/path/to/Mulran/cos_fps"
+  SCAN_RAW: "/path/to/Mulran"
+  SAVE_FLAG: False
+  TRAIN_IOU_VISUAL: True
+
+  SPLIT:
+    TEST:
+      - DCC01
+      - DCC02
+      - DCC03
+      - KAIST01
+      - KAIST02
+      - KAIST03
+      - Riverside01
+      - Riverside02
+      - Riverside03
+
+
+##Network
+MODEL:
+  DELTA_T_PREDICTION: 0.1 # Temporal resolution of scans
+  N_PAST_STEPS: 10 # the number of input LiDAR scans
+  USE_MOTION_LOSS: True
+  SEG_CLASS: 3
+  MOS_CLASS: 3
+
+##Training
+TRAIN:
+  MAX_EPOCH: 60
+  LR: 0.0001
+  LR_EPOCH: 1
+  LR_DECAY: 0.99
+  WEIGHT_DECAY: 0.0001
+  BATCH_SIZE: 2
+  ACC_BATCHES: 1
+  AUGMENTATION: True

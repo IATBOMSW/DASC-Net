@@ -1,0 +1,10 @@
+numpy<2
+scipy
+PyYAML
+click
+tqdm
+torchtyping
+matplotlib
+pytorch-lightning>=1.6,<1.8
+torchmetrics<0.11
+tensorboard

@@ -1,0 +1,34 @@
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Datasets and generated results
+/data/
+logs/
+tf_logs/
+preb_out*/
+*.bin
+*.label
+*.npy
+*.npz
+*.pickle
+*.log
+events.out.tfevents.*
+experiment_results.txt
+/MOS/archive/
+/PR/archive/
+
+# Generated checkpoints; keep the distributed pretrained weights.
+*.ckpt
+*.pth
+!/MOS/weights/dasc_mos.ckpt
+!/MOS/weights/dasc_mos_alternate.ckpt
+!/PR/weights/dasc_pr_kitti_s.pth
+!/PR/weights/dasc_pr_kitti_si.pth
+!/PR/weights/dasc_pr_mulran_s.pth
+!/PR/weights/dasc_pr_mulran_si.pth

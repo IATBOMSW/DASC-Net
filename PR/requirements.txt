@@ -1,0 +1,14 @@
+numpy<2
+scipy
+pandas<2
+scikit-learn
+numba
+psutil
+bitarray
+tqdm
+matplotlib
+torchtyping
+einops
+linear-attention-transformer
+pytorch-metric-learning
+tensorboard
