@@ -10,10 +10,10 @@ raw XYZ at different timestamps to `MinkFPNDense`
 
 ## Weights
 
-| Checkpoint | Use |
-| --- | --- |
-| `weights/dasc_mos.ckpt` | Default for KITTI, MulRan, and DOALS predictions and Lightning validation. |
-| `weights/dasc_mos_alternate.ckpt` | Alternate checkpoint for the same model and configs. |
+| Checkpoint                          | Use                                                                        |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| `weights/dasc_mos.ckpt`           | Default for KITTI, MulRan, and DOALS predictions and Lightning validation. |
+| `weights/dasc_mos_alternate.ckpt` | Alternate checkpoint for the same model and configs.                       |
 
 ## Environment
 
@@ -102,5 +102,4 @@ with moving ID 251. Use the same point order in the PR XYZI scans for
 feature masking. The second exports variable-length static XYZI under
 `preb_out_mulran_raw_filter/Mulran/point_clouds/`; this copy preserves the
 original intensity instead of writing the model's time coordinate. Resample
-to 8192 before using those files in PR. MulRan MOS was visualized in the paper;
-there is no corresponding ground-truth IoU benchmark in this folder.
+to 8192 before using those files in PR. MulRan MOS was visualized in the paper.
